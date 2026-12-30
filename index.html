@@ -127,8 +127,11 @@ const CF={m:.9986,w:1.0483};
 const $=i=>document.getElementById(i),KEY='concord-app-v1',sum=a=>a.reduce((x,y)=>x+y,0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const blank=()=>Array(18).fill(null);
-const fresh=()=>({updated:0,hole:0,view:'setup',players:[{name:'Anthony',ga:'',g:'m',c:'white',s:blank()}]});
-let S=fresh();try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.players)S=x}catch{}
+// Starting line-up. Give it a new id to send a new line-up to a phone; it is used once, and never over a round with scores in it
+const LINEUP={id:'2026-12-31',players:[{name:'Anthony',ga:'10.5',g:'m',c:'red'},{name:'J',ga:'19.4',g:'w',c:'red'},{name:'M',ga:'17.5',g:'w',c:'red'}]};
+const lineup=x=>{if(x.setup===LINEUP.id||x.players.some(p=>p.s.some(v=>v!=null)))return x;const f=fresh();f.players.forEach(p=>{const o=x.players.find(q=>parseFloat(q.ga)===+p.ga&&q.name.trim());if(o)p.name=o.name});return f};
+const fresh=()=>({updated:0,hole:0,view:'setup',setup:LINEUP.id,players:LINEUP.players.map(p=>({...p,s:blank()}))});
+let S=fresh();try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.players)S=lineup(x)}catch{}
 const save=()=>{S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const any=r=>r.players.some(p=>p.s.some(v=>v!=null));
 // Women's blue is rated as par 71, so it uses the men's pars
